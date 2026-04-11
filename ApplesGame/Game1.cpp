@@ -166,6 +166,7 @@ namespace ApplesGame
 
 	void UpdateRecord(Game& game)
 	{
+		int mid = std::size(game.record);
 		for (int i = 0; i < NUM_PLAYERS; ++i)
 		{
 			//if (game.record[i].score < game.record[i+1].score)
