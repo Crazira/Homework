@@ -12,9 +12,6 @@ int main()
 	int seed = (int)time(nullptr);
 	//функция возвращает текущее календарное время
 	srand(seed);
-
-	/*sf::Font font;
-	if (!font.loadFromFile(RESOURCES_PATH + "\\Fonts/Roboto-Regular.ttf")) return EXIT_FAILURE;*/
 		
 	sf::RenderWindow window(sf::VideoMode(SCREEN_WIDTH, SCREEN_HEIGHT), "Apples game");
 	//тип переменной для задания окна консоли, параметры окна - переменная типа видео (параметры размеры окна), название окна 

@@ -5,16 +5,7 @@ namespace ApplesGame
 {
 	void InitHUD(HUD& hud, sf::Font& font)
 	{
-		hud.directions.setFont(font);
-		hud.directions.setCharacterSize(20);
-		hud.directions.setStyle(sf::Text::Regular);
-		hud.directions.setFillColor(sf::Color(255, 255, 255, 170));
-		hud.directions.setOutlineColor(sf::Color::Black);
-		hud.directions.setOutlineThickness(2);
-		hud.directions.setString("Press arrows to change direction\n");
-		sf::FloatRect labelSize = hud.directions.getLocalBounds();
-		hud.directions.setOrigin(labelSize.width / 2.f, labelSize.height);
-		hud.directions.setPosition(SCREEN_WIDTH*0.5f , SCREEN_HEIGHT - 20.f);
+		sf::FloatRect labelSize;
 		
 		hud.menu.setFont(font);
 		hud.menu.setCharacterSize(50);
@@ -32,7 +23,36 @@ namespace ApplesGame
 		hud.menuDirection.setString("Press Space to go to menu\n");
 		labelSize = hud.menuDirection.getLocalBounds();
 		hud.menuDirection.setOrigin(labelSize.width / 2.f, 0.f);
-		hud.menuDirection.setPosition(SCREEN_WIDTH / 2.f, SCREEN_HEIGHT - 30.f);
+		hud.menuDirection.setPosition(SCREEN_WIDTH / 2.f, SCREEN_HEIGHT - 40.f);
+
+		hud.recordDirection.setFont(font);
+		hud.recordDirection.setCharacterSize(25);
+		hud.recordDirection.setStyle(sf::Text::Bold);
+		hud.recordDirection.setFillColor(sf::Color::White);
+		hud.recordDirection.setString("Press 0 to go to Leaderboard\n");
+		hud.recordDirection.setOrigin(labelSize.width / 2.f, labelSize.height);
+		hud.recordDirection.setPosition(SCREEN_WIDTH / 2.f, SCREEN_HEIGHT - 30.f);
+
+		hud.recordName.setFont(font);
+		hud.recordName.setCharacterSize(40);
+		hud.recordName.setStyle(sf::Text::Bold);
+		hud.recordName.setFillColor(sf::Color::Red);
+		hud.recordName.setString("LEADERBOARD\n");
+		labelSize = hud.recordName.getLocalBounds();
+		hud.recordName.setOrigin(labelSize.width / 2.f, 0.f);
+		hud.recordName.setPosition(SCREEN_WIDTH / 2.f, labelSize.height);
+
+		hud.record1.setFont(font);
+		hud.record1.setCharacterSize(30);
+		hud.record1.setStyle(sf::Text::Regular);
+		hud.record1.setFillColor(sf::Color::White);
+		hud.record1.setPosition(200.f, 120.f);
+
+		hud.record2.setFont(font);
+		hud.record2.setCharacterSize(30);
+		hud.record2.setStyle(sf::Text::Regular);
+		hud.record2.setFillColor(sf::Color::White);
+		hud.record2.setPosition(300.f, 120.f);
 
 		hud.menuRestart.setFont(font);
 		hud.menuRestart.setCharacterSize(25);
@@ -51,14 +71,24 @@ namespace ApplesGame
 		hud.menuResume.setOrigin(labelSize.width / 2.f, 0.f);
 		hud.menuResume.setPosition(SCREEN_WIDTH / 2.f, -5.f + labelSize.height);
 		
-		hud.gameOver.setFont(font);
-		hud.gameOver.setCharacterSize(50);
-		hud.gameOver.setStyle(sf::Text::Bold);
-		hud.gameOver.setFillColor(sf::Color::Red);
-		hud.gameOver.setString("GAME OVER!\n");
-		labelSize = hud.gameOver.getLocalBounds();
-		hud.gameOver.setOrigin(labelSize.width/2.f, labelSize.height*0.75f);
-		hud.gameOver.setPosition(SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f);
+		hud.gameState.setFont(font);
+		hud.gameState.setCharacterSize(50);
+		hud.gameState.setStyle(sf::Text::Bold);
+		hud.gameState.setFillColor(sf::Color::Red);
+		hud.gameState.setString("GET READY!\n");
+		labelSize = hud.gameState.getLocalBounds();
+		hud.gameState.setOrigin(labelSize.width/2.f, labelSize.height*0.75f);
+		hud.gameState.setPosition(SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f);
+
+		hud.directions.setFont(font);
+		hud.directions.setCharacterSize(20);
+		hud.directions.setStyle(sf::Text::Regular);
+		hud.directions.setFillColor(sf::Color(255,255,255,170));
+		hud.directions.setOutlineColor(sf::Color::Black);
+		hud.directions.setOutlineThickness(2);
+		hud.directions.setString("Press arrows to change direction\n");
+		hud.directions.setOrigin(labelSize.width / 2.f, 0.f);
+		hud.directions.setPosition(SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT/2.f);
 		
 		hud.appleCount.setFont(font);
 		hud.appleCount.setCharacterSize(15);
@@ -137,32 +167,66 @@ namespace ApplesGame
 
 	void DrawMenu(HUD& hud, sf::RenderWindow& window, const Game& game)
 	{
-		if (game.state & static_cast<uint8_t>(GameStatesBits::isGameStarted)) hud.directions.setString("Press arrows to change direction\n"); //game.isStarted
-		else hud.directions.setString("\n");
-		
-		window.draw(hud.backgroundStop);
+		if (game.state & static_cast<uint8_t>(GameStatesBits::isGameStarted)) //game.isStarted
+		{
+			window.draw(hud.backgroundStop);
+			window.draw(hud.menuResume);
+		}
 		window.draw(hud.menu);
 		window.draw(hud.menuRestart);
-		if (game.state & static_cast<uint8_t>(GameStatesBits::isGameStarted)) window.draw(hud.menuResume); //game.isStarted
-		window.draw(hud.directions);
-		//window.draw(hud.appleCount);
 	}
 
 	void DrawHUD(HUD& hud, sf::RenderWindow& window, const Game& game)
 	{
-		if (game.gameTime > 1.5f) hud.menuDirection.setFillColor(sf::Color(255, 255, 255, 0));
-		else hud.menuDirection.setFillColor(sf::Color(255, 255, 255, 170));
-
-		if (game.gameTime < 0.5f)hud.directions.setString("Press arrows to change direction\n");
-		else if (game.gameTime > 0.5f) hud.directions.setString("\n");
-
 		std::ostringstream aCount;
 		aCount << "Eaten apples: " << game.NumEatenApples;
 		hud.appleCount.setString(aCount.str());
+		hud.gameState.setString("GET READY!\n");
 
-		window.draw(hud.appleCount);
+		if (game.gameTime < 0.f)
+		{
+			window.draw(hud.backgroundStop);
+			window.draw(hud.menuDirection);
+			window.draw(hud.directions);
+			window.draw(hud.gameState);
+		}
+		else 
+		{
+			window.draw(hud.appleCount);
+		}
+	}
+
+	void DrawRecord(HUD& hud, sf::RenderWindow& window, const Game& game)
+	{
+		window.draw(hud.recordName);
+		hud.record1.setString("Player Name");
+		hud.record2.setString("Score");
+		hud.record1.setFillColor(sf::Color::Red);
+		hud.record2.setFillColor(sf::Color::Red);
+		hud.record1.setPosition(200.f, 150.f);
+		hud.record2.setPosition(600.f, 150.f);
+		window.draw(hud.record1);
+		window.draw(hud.record2);
+
+		std::ostringstream rStr;
+		std::ostringstream rNum;
+		for (int i = 0; i < NUM_PLAYERS - 1; ++i)
+		{
+			rStr << (i + 1) << "\t\t\t" << game.record[i].name;
+			rNum << game.record[i].score;
+			hud.record1.setString(rStr.str());
+			hud.record2.setString(rNum.str());
+			hud.record1.setFillColor(sf::Color(255, 0 + i*60, 0, 255));
+			hud.record2.setFillColor(sf::Color(255, 0 + i * 60, 0, 255));
+			hud.record1.setPosition(150.f,150.f+(i+1)*45.f);
+			hud.record2.setPosition(620.f, 150.f + (i + 1) * 45.f);
+			window.draw(hud.record1);
+			window.draw(hud.record2);
+			rStr.str("");
+			rNum.str("");
+		}
 		window.draw(hud.menuDirection);
-		window.draw(hud.directions);
+
 	}
 
 	void DrawGameOver(HUD& hud, sf::RenderWindow& window, const Game& game)
@@ -175,15 +239,17 @@ namespace ApplesGame
 		aCount << "Eaten apples: " << game.NumEatenApples;
 		hud.appleCount.setString(aCount.str());
 
+		hud.gameState.setString("GAME OVER!\n");
+
 		hud.timeCount.setString(tCount.str());
 		hud.directions.setString("Press arrows to change direction\n");
-		hud.menuDirection.setFillColor(sf::Color::White);
 
 		window.draw(hud.backgroundStop);
 		window.draw(hud.timeCount);
-		window.draw(hud.gameOver);
+		window.draw(hud.gameState);
 		window.draw(hud.appleCount);
 		window.draw(hud.menuDirection);
+		window.draw(hud.recordDirection);
 		window.draw(hud.directions);
 	}
 }
