@@ -15,16 +15,16 @@ namespace ApplesGame
 
 	void Settings(Game& game, HUD& hud)
 	{
-		game.state = static_cast<uint8_t>(GameStatesBits::isGameBackToMain);			
+		game.state = static_cast<uint8_t>(GameStatesBits::isGameBackToMain);		
 		
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) game.mode &= ~static_cast<uint16_t>(GameSettingsBits::isGameInfinite);
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2)) game.mode |= static_cast<uint16_t>(GameSettingsBits::isGameInfinite);
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num3)) game.mode &= ~static_cast<uint16_t>(GameSettingsBits::isGameEmptier);
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num4)) game.mode |= static_cast<uint16_t>(GameSettingsBits::isGameEmptier);
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num5)) game.mode &= ~static_cast<uint16_t>(GameSettingsBits::isGameWithAcceleration);
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num6)) game.mode |= static_cast<uint16_t>(GameSettingsBits::isGameWithAcceleration);
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num7)) game.mode &= ~static_cast<uint16_t>(GameSettingsBits::isGameWithWalls);
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num8)) game.mode |= static_cast<uint16_t>(GameSettingsBits::isGameWithWalls);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) game.mode = game.mode & ~static_cast<uint16_t>(GameSettingsBits::isGameInfinite) | static_cast<uint16_t>(GameSettingsBits::isNewMode);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2)) game.mode = game.mode | static_cast<uint16_t>(GameSettingsBits::isGameInfinite) | static_cast<uint16_t>(GameSettingsBits::isNewMode);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num3)) game.mode = game.mode & ~static_cast<uint16_t>(GameSettingsBits::isGameEmptier) | static_cast<uint16_t>(GameSettingsBits::isNewMode);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num4)) game.mode = game.mode | static_cast<uint16_t>(GameSettingsBits::isGameEmptier) | static_cast<uint16_t>(GameSettingsBits::isNewMode);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num5)) game.mode = game.mode & ~static_cast<uint16_t>(GameSettingsBits::isGameWithAcceleration) | static_cast<uint16_t>(GameSettingsBits::isNewMode);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num6)) game.mode = game.mode | static_cast<uint16_t>(GameSettingsBits::isGameWithAcceleration) | static_cast<uint16_t>(GameSettingsBits::isNewMode);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num7)) game.mode = game.mode & ~static_cast<uint16_t>(GameSettingsBits::isGameWithWalls) | static_cast<uint16_t>(GameSettingsBits::isNewMode);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num8)) game.mode = game.mode | static_cast<uint16_t>(GameSettingsBits::isGameWithWalls) | static_cast<uint16_t>(GameSettingsBits::isNewMode);
 		
 		for (int i = 0; i < NUM_MODS; ++i)
 		{
@@ -34,6 +34,7 @@ namespace ApplesGame
 			}
 			else { hud.mods[i][0].setFillColor(sf::Color::White); hud.mods[i][1].setFillColor(sf::Color(255, 255, 255, 150)); }
 		}
+
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Return)) 
 		{
 			SetGame(game, hud);
@@ -60,9 +61,44 @@ namespace ApplesGame
 		}
 	}
 
+	void SetRecord(Game& game)
+	{
+		int min = 0;
+		int max = 20;
+
+		game.record[NUM_PLAYERS-1] = { namesPick[NUM_PLAYERS-1], 0 };
+
+		if (game.mode & static_cast<uint16_t>(GameSettingsBits::isGameInfinite))
+		{
+			min = 30; max = 100;
+		}
+		else if (game.mode & static_cast<uint16_t>(GameSettingsBits::isGameEmptier))
+		{
+			min = 10; max = 20;
+		}
+		else 
+		{
+			min = 10; max = 50;
+		}
+
+		for (int i = 0; i < NUM_PLAYERS-1; ++i)
+		{
+			game.record[i].score = min + rand() % (max-min);
+			game.record[i].name = namesPick[i];
+		}
+
+		game.mode &= ~static_cast<uint16_t>(GameSettingsBits::isNewMode);
+	}
+
 	void SetGame(Game& game, HUD& hud)
 	{
 		game.sound.stop();
+
+		if (game.mode & static_cast<uint16_t>(GameSettingsBits::isNewMode))
+		{
+			SetRecord(game);
+		}
+
 		delete[] game.apple;
 		if (game.mode & static_cast<uint16_t>(GameSettingsBits::isGameEmptier)) game.numApples = 20;
 		else game.numApples = 50;
@@ -70,7 +106,7 @@ namespace ApplesGame
 		game.apple = new Apple[game.numApples];
 
 		game.NumEatenApples = 0;
-		game.gameTime = -0.3f; //delay time before start moving
+		game.gameTime = -1.f; //delay time before start moving
 		InitPlayer(game.player, game);
 		
 		if (game.mode & static_cast<uint16_t>(GameSettingsBits::isGameWithWalls))
@@ -106,13 +142,12 @@ namespace ApplesGame
 		game.sound.setVolume(40.f);
 		InitHUD(hud, game.font);
 		StartDesktop(game, hud);
-		//SetGame(game, hud);
-		//game.gameTime = -1.f; //increased delay before 1st run
 	}
 	
 	void Menu(Game& game, HUD& hud)
 	{
 		game.state |= static_cast<uint8_t>(GameStatesBits::isGamePaused);
+		game.state &= ~(static_cast<uint8_t>(GameStatesBits::isGameRecordShow));
 		
 		//game.isFinished = false; //TWO BOOLS
 		//game.isPaused = true;
@@ -129,10 +164,19 @@ namespace ApplesGame
 		}
 	}
 
+	void UpdateRecord(Game& game)
+	{
+		for (int i = 0; i < NUM_PLAYERS; ++i)
+		{
+			//if (game.record[i].score < game.record[i+1].score)
+		}
+	}
+
 	void EndGame(Game& game)
 	{
 		game.state ^= static_cast<uint8_t>(GameStatesBits::isGameStarted);
 		game.player.Speed = 0.f;
+		game.record[NUM_PLAYERS - 1].score = game.NumEatenApples;
 		
 		if (!(game.mode & static_cast<uint16_t>(GameSettingsBits::isGameInfinite)) && game.NumEatenApples == game.numApples) { game.sound.play(); }
 		else 
@@ -140,6 +184,7 @@ namespace ApplesGame
 			game.sound.setBuffer(game.bufferStop);
 			game.sound.play();
 		}
+		UpdateRecord(game);
 	}
 
 	void UpdateGame(Game& game, HUD& hud, float dTime)
@@ -190,6 +235,10 @@ namespace ApplesGame
 				}
 			}
 		}
+		else //if (game.state ^ (static_cast<uint8_t>(GameStatesBits::isGameStarted)))
+		{
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num0)) game.state |= (static_cast<uint8_t>(GameStatesBits::isGameRecordShow));
+		}
 	}
 
 	void DrawGame(Game& game, sf::RenderWindow& window)
@@ -213,10 +262,9 @@ namespace ApplesGame
 		{
 			DrawStartDekstop(hud, window, game);
 		}
-		//THREE BOOLS
 		else
 		{
-			if (game.state ^ static_cast<uint8_t>(GameStatesBits::isGamePaused)) DrawGame(game, window); //  game.isStarted || !game.isPaused || game.isFinished 
+			if (game.state ^ static_cast<uint8_t>(GameStatesBits::isGamePaused) && game.state ^ static_cast<uint8_t>(GameStatesBits::isGameRecordShow)) DrawGame(game, window); //  game.isStarted || !game.isPaused || game.isFinished 
 
 			if (game.state & static_cast<uint8_t>(GameStatesBits::isGameStarted)) // game.isStarted && !game.isPaused  
 			{
@@ -229,7 +277,8 @@ namespace ApplesGame
 			}
 			else if (game.state ^ static_cast<uint8_t>(GameStatesBits::isGameStarted)) // game.isFinished  
 			{
-				DrawGameOver(hud, window, game);
+				if (game.state & (static_cast<uint8_t>(GameStatesBits::isGameRecordShow))) DrawRecord(hud, window, game);
+				else DrawGameOver(hud, window, game);
 			}
 		}
 	}

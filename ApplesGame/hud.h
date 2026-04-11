@@ -8,7 +8,9 @@ namespace ApplesGame
 	struct HUD
 	{
 		sf::Text appleCount;
-		
+		sf::Text timeCount;
+
+		sf::Text gameState;
 		sf::Text menu;
 		sf::Text menuDirection;
 		sf::Text menuRestart;
@@ -20,8 +22,10 @@ namespace ApplesGame
 		sf::Text mods[NUM_MODS][NUM_OPT];
 		sf::Text startGame;
 
-		sf::Text gameOver;
-		sf::Text timeCount;
+		sf::Text recordDirection;
+		sf::Text recordName;
+		sf::Text record1;
+		sf::Text record2;
 	};
 	struct Game;
 
@@ -31,5 +35,6 @@ namespace ApplesGame
 	void DrawStartDekstop(HUD& hud, sf::RenderWindow& window,const Game& game);
 	void DrawMenu(HUD& hud, sf::RenderWindow& window, const Game& game);
 	void DrawHUD(HUD& hud, sf::RenderWindow& window, const Game& game);
+	void DrawRecord(HUD& hud, sf::RenderWindow& window, const Game& game);
 	void DrawGameOver(HUD& hud, sf::RenderWindow& window, const Game& game);
 }

@@ -17,4 +17,7 @@ namespace ApplesGame
 
 	const int NUM_MODS = 4;
 	const int NUM_OPT = 2;
+
+	const int NUM_PLAYERS = 6;
+	const std::string namesPick[NUM_PLAYERS] = { "Dasha", "Pavel", "Oksana", "Misha", "Lena", "Player" };
 }
