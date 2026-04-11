@@ -167,7 +167,7 @@ namespace ApplesGame
 	void UpdateRecord(Game& game)
 	{
 		for (int j = 0; j < NUM_PLAYERS-1;++j)
-		for (int i = 0; i+1 < NUM_PLAYERS; ++i)
+		for (int i = 0; i+1 < NUM_PLAYERS-j; ++i)
 		{
 			if (game.record[i].score < game.record[i + 1].score)
 			{
