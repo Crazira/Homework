@@ -74,11 +74,11 @@ namespace ApplesGame
 		}
 		else if (game.mode & static_cast<uint16_t>(GameSettingsBits::isGameEmptier))
 		{
-			min = 10; max = 20;
+			min = 10; max = 19;
 		}
 		else 
 		{
-			min = 10; max = 50;
+			min = 10; max = 49;
 		}
 
 		for (int i = 0; i < NUM_PLAYERS-1; ++i)
@@ -166,10 +166,15 @@ namespace ApplesGame
 
 	void UpdateRecord(Game& game)
 	{
-		int mid = std::size(game.record);
-		for (int i = 0; i < NUM_PLAYERS; ++i)
+		for (int j = 0; j < NUM_PLAYERS-1;++j)
+		for (int i = 0; i+1 < NUM_PLAYERS; ++i)
 		{
-			//if (game.record[i].score < game.record[i+1].score)
+			if (game.record[i].score < game.record[i + 1].score)
+			{
+				Record temp = game.record[i];
+				game.record[i] = game.record[i + 1];
+				game.record[i + 1] = temp;
+			}
 		}
 	}
 
@@ -177,8 +182,15 @@ namespace ApplesGame
 	{
 		game.state ^= static_cast<uint8_t>(GameStatesBits::isGameStarted);
 		game.player.Speed = 0.f;
-		game.record[NUM_PLAYERS - 1].score = game.NumEatenApples;
-		
+		for (int i = 0; i < NUM_PLAYERS; ++i)
+		{
+			if (game.record[i].name == "Player")
+			{
+				game.record[i].score = game.NumEatenApples;
+				i = NUM_PLAYERS - 1;
+			}
+		}
+
 		if (!(game.mode & static_cast<uint16_t>(GameSettingsBits::isGameInfinite)) && game.NumEatenApples == game.numApples) { game.sound.play(); }
 		else 
 		{
