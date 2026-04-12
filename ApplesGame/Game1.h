@@ -8,6 +8,8 @@
 #include "wall.h"
 #include "apple.h"
 #include "hud.h"
+#include <map>
+#include <vector>
 
 namespace ApplesGame
 {
@@ -27,12 +29,6 @@ namespace ApplesGame
 		isGameWithAcceleration = 1<<2,
 		isGameWithWalls = 1<<3,	
 		isNewMode = 1<<4
-	};
-
-	struct Record
-	{
-		std::string name;
-		int score;
 	};
 
 	struct Game
@@ -56,7 +52,8 @@ namespace ApplesGame
 		Apple* apple = new Apple[numApples];
 		//Apple apple[numApples]; //change to dynamic array
 
-		Record record[NUM_PLAYERS];
+		std::map<std::string, int> data;
+		std::vector<std::pair<std::string, int>> record;
 
 		sf::Texture playerTexture;
 		sf::Texture appleTexture;

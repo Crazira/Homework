@@ -66,8 +66,6 @@ namespace ApplesGame
 		int min = 0;
 		int max = 20;
 
-		game.record[NUM_PLAYERS-1] = { namesPick[NUM_PLAYERS-1], 0 };
-
 		if (game.mode & static_cast<uint16_t>(GameSettingsBits::isGameInfinite))
 		{
 			min = 30; max = 100;
@@ -80,13 +78,17 @@ namespace ApplesGame
 		{
 			min = 10; max = 49;
 		}
-
-		for (int i = 0; i < NUM_PLAYERS-1; ++i)
+				
+		game.data =
 		{
-			game.record[i].score = min + rand() % (max-min);
-			game.record[i].name = namesPick[i];
-		}
+			{namesPick.back(), 0 }
+		};
 
+		for (int i = 0; i < list - 1; ++i)
+		{
+			game.data[namesPick[i]] = min + rand() % (max - min);
+		}
+	
 		game.mode &= ~static_cast<uint16_t>(GameSettingsBits::isNewMode);
 	}
 
@@ -166,14 +168,20 @@ namespace ApplesGame
 
 	void UpdateRecord(Game& game)
 	{
-		for (int j = 0; j < NUM_PLAYERS-1;++j)
-		for (int i = 0; i+1 < NUM_PLAYERS-j; ++i)
+		game.record.clear();
+		for (const auto& entry : game.data)
+			game.record.push_back(entry);
+		
+		for (int j = 0; j < list - 1; ++j)
 		{
-			if (game.record[i].score < game.record[i + 1].score)
+			for (int i = 0; i + 1 < list - j; ++i)
 			{
-				Record temp = game.record[i];
-				game.record[i] = game.record[i + 1];
-				game.record[i + 1] = temp;
+				if (game.record[i].second < game.record[i + 1].second)
+				{
+					std::pair<std::string, int> temp = game.record[i];
+					game.record[i] = game.record[i + 1];
+					game.record[i + 1] = temp;
+				}
 			}
 		}
 	}
@@ -182,15 +190,8 @@ namespace ApplesGame
 	{
 		game.state ^= static_cast<uint8_t>(GameStatesBits::isGameStarted);
 		game.player.Speed = 0.f;
-		for (int i = 0; i < NUM_PLAYERS; ++i)
-		{
-			if (game.record[i].name == "Player")
-			{
-				game.record[i].score = game.NumEatenApples;
-				i = NUM_PLAYERS - 1;
-			}
-		}
-
+		game.data["Player"] = game.NumEatenApples;
+	
 		if (!(game.mode & static_cast<uint16_t>(GameSettingsBits::isGameInfinite)) && game.NumEatenApples == game.numApples) { game.sound.play(); }
 		else 
 		{

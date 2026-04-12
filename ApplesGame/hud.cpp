@@ -210,10 +210,14 @@ namespace ApplesGame
 
 		std::ostringstream rStr;
 		std::ostringstream rNum;
-		for (int i = 0; i < NUM_PLAYERS - 1; ++i)
+
+		int list = namesPick.size();
+
+
+		for (int i = 0; i < list - 1; ++i)
 		{
-			rStr << (i + 1) << "\t\t\t" << game.record[i].name;
-			rNum << game.record[i].score;
+			rStr << (i + 1) << "\t\t\t" << game.record[i].first;
+			rNum << game.record[i].second;
 			hud.record1.setString(rStr.str());
 			hud.record2.setString(rNum.str());
 			hud.record1.setFillColor(sf::Color(255, 0 + i*60, 0, 255));
